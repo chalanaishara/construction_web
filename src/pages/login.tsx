@@ -1,0 +1,211 @@
+
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import apiRequest from '../services/api'
+
+function Login() {
+  const [role, setRole] = useState('admin')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const navigate = useNavigate()
+
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setError('')
+
+    if (!email.trim() || !password) {
+      setError('Please enter your email and password.')
+      return
+    }
+
+    try {
+      setLoading(true)
+
+      const data = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+        }),
+      })
+
+      const user = data.user
+
+      // Check selected role against the actual backend role
+      const isAdmin = user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
+      const isSupervisor = user.role === 'SUPERVISOR'
+
+      if (
+        (role === 'admin' && !isAdmin) ||
+        (role === 'supervisor' && !isSupervisor)
+      ) {
+        setError('Your account does not match the selected login role.')
+        return
+      }
+
+      // Save authentication details
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('user', JSON.stringify(user))
+
+      // Navigate to dashboard
+      navigate('/dashboard')
+
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Login failed. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div
+      className="h-screen w-full overflow-hidden bg-cover bg-center flex items-center justify-center lg:justify-end px-4 lg:px-14 py-4 relative"
+      style={{
+        backgroundImage: "url('/construction-bg.png')",
+      }}
+    >
+      {/* Dark overlay */}
+      <div className="absolute inset-0 bg-black/20" />
+
+      {/* Login Card */}
+      <div className="relative z-10 w-full max-w-[480px] max-h-[92vh] overflow-y-auto bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-8 md:p-10">
+
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-extrabold text-gray-900">
+            Build<span className="text-orange-500">Pulse</span>
+          </h1>
+
+          <p className="text-gray-600 text-sm mt-2">
+            Construction Management System
+          </p>
+        </div>
+
+        <div className="border-t border-orange-400 mb-7" />
+
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-bold text-gray-900">
+            Welcome Back
+          </h2>
+
+          <p className="text-gray-500 mt-2">
+            Sign in to continue to your account.
+          </p>
+        </div>
+
+        <form className="space-y-5" onSubmit={handleLogin}>
+
+          {/* Role Selection */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-800 mb-3">
+              Login As
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+
+              <button
+                type="button"
+                onClick={() => setRole('admin')}
+                className={`py-3 rounded-xl border-2 font-semibold transition ${
+                  role === 'admin'
+                    ? 'border-green-900 bg-green-50 text-green-900'
+                    : 'border-gray-300 text-gray-600 hover:border-green-700'
+                }`}
+              >
+                Admin
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setRole('supervisor')}
+                className={`py-3 rounded-xl border-2 font-semibold transition ${
+                  role === 'supervisor'
+                    ? 'border-green-900 bg-green-50 text-green-900'
+                    : 'border-gray-300 text-gray-600 hover:border-green-700'
+                }`}
+              >
+                Site Supervisor
+              </button>
+
+            </div>
+          </div>
+
+          {/* Email */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-800 mb-2">
+              Email Address
+            </label>
+
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email address"
+              required
+              className="w-full border border-gray-300 rounded-xl px-4 py-4 outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
+            />
+          </div>
+
+          {/* Password */}
+          <div>
+            <label className="block text-sm font-semibold text-gray-800 mb-2">
+              Password
+            </label>
+
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              required
+              className="w-full border border-gray-300 rounded-xl px-4 py-4 outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
+            />
+          </div>
+
+          {/* Error Message */}
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-green-900 hover:bg-green-800 disabled:bg-gray-500 text-white font-bold py-4 rounded-xl transition duration-200"
+          >
+            {loading
+              ? 'Signing in...'
+              : `Login as ${role === 'admin' ? 'Admin' : 'Site Supervisor'} →`}
+          </button>
+
+        </form>
+
+        <div className="flex items-center gap-4 my-7">
+          <div className="flex-1 border-t border-gray-200" />
+          <span className="text-gray-500 text-sm">OR</span>
+          <div className="flex-1 border-t border-gray-200" />
+        </div>
+
+        <p className="text-center text-gray-600 text-sm">
+          Don't have an account?{" "}
+          <a
+            href="/register"
+            className="text-green-900 font-bold hover:text-orange-500"
+          >
+            Register here
+          </a>
+        </p>
+
+      </div>
+    </div>
+  )
+}
+
+export default Login
