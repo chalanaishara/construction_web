@@ -12,11 +12,12 @@ import {
   Search,
   TrendingUp,
   Clock,
-  CheckCircle2,
   AlertTriangle,
   Menu,
+   ShieldCheck,
 } from 'lucide-react'
 import apiRequest from '../services/api'
+import { usePreferences } from '../context/PreferencesContext'
 
 interface Site {
   id: string
@@ -38,7 +39,62 @@ interface Supervisor {
   isActive: boolean
 }
 
+const translations: Record<string, string> = {
+  'Dashboard': 'උපකරණ පුවරුව',
+  'Construction Management': 'ඉදිකිරීම් කළමනාකරණය',
+  'Main Menu': 'ප්‍රධාන මෙනුව',
+  'Construction Sites': 'ඉදිකිරීම් ස්ථාන',
+  'Supervisors': 'අධීක්ෂකවරු',
+  'Attendance': 'පැමිණීම',
+  'Materials & Equipment': 'ද්‍රව්‍ය සහ උපකරණ',
+  'Reports': 'වාර්තා',
+  'Settings': 'සැකසුම්',
+  'Logout': 'ඉවත් වන්න',
+  'Welcome back,': 'නැවතත් සාදරයෙන් පිළිගනිමු,',
+  'Search...': 'සොයන්න...',
+  'Executive Overview': 'සමස්ත තත්ත්වය',
+  'Monitor your construction operations at a glance.':
+    'ඔබගේ ඉදිකිරීම් කටයුතු එකම තැනකින් නිරීක්ෂණය කරන්න.',
+  'Retry': 'නැවත උත්සාහ කරන්න',
+  'Total Sites': 'මුළු ඉදිකිරීම් ස්ථාන',
+  'Registered construction sites': 'ලියාපදිංචි කළ ඉදිකිරීම් ස්ථාන',
+  'Active Projects': 'ක්‍රියාත්මක ව්‍යාපෘති',
+  'Currently running': 'දැනට ක්‍රියාත්මකයි',
+  'Total Supervisors': 'මුළු අධීක්ෂකවරු',
+  'Registered supervisors': 'ලියාපදිංචි කළ අධීක්ෂකවරු',
+  'Completed Sites': 'අවසන් කළ ස්ථාන',
+  'Successfully completed': 'සාර්ථකව අවසන් කර ඇත',
+  'Project Progress': 'ව්‍යාපෘති ප්‍රගතිය',
+  'Current site completion status': 'දැනට ඉදිකිරීම් ස්ථානවල ප්‍රගතිය',
+  'Live Data': 'සජීවී දත්ත',
+  'Loading project progress...': 'ව්‍යාපෘති ප්‍රගතිය පූරණය වෙමින්...',
+  'No construction sites available.': 'ඉදිකිරීම් ස්ථාන කිසිවක් නොමැත.',
+  'Site Status Overview': 'ස්ථාන තත්ත්ව සාරාංශය',
+  'Current construction site statuses': 'දැනට ඉදිකිරීම් ස්ථානවල තත්ත්වය',
+  'Loading site status...': 'ස්ථාන තත්ත්වය පූරණය වෙමින්...',
+  'No site data available.': 'ස්ථාන දත්ත නොමැත.',
+  'Active': 'ක්‍රියාත්මකයි',
+  'Completed': 'අවසන්',
+  'On Hold': 'තාවකාලිකව නවතා ඇත',
+  'Recent Construction Sites': 'මෑතකදී එක් කළ ඉදිකිරීම් ස්ථාන',
+  'Latest registered construction sites': 'අලුතින්ම ලියාපදිංචි කළ ඉදිකිරීම් ස්ථාන',
+  'View All': 'සියල්ල බලන්න',
+  'Loading recent sites...': 'මෑතකදී එක් කළ ස්ථාන පූරණය වෙමින්...',
+  'No construction sites registered yet.': 'තවමත් ඉදිකිරීම් ස්ථාන ලියාපදිංචි කර නැත.',
+  'Unable to load dashboard data': 'Dashboard දත්ත ලබාගත නොහැක',
+  'Administrator': 'පරිපාලක',
+  'Admin': 'පරිපාලක',
+  'SUPER_ADMIN': 'ප්‍රධාන පරිපාලක',
+  'ADMIN': 'පරිපාලක',
+  'SUPERVISOR': 'අධීක්ෂක',
+}
+
 function Dashboard() {
+  const { language } = usePreferences()
+
+  const t = (text: string) =>
+    language === 'Sinhala' ? translations[text] || text : text
+
   const [sites, setSites] = useState<Site[]>([])
   const [supervisors, setSupervisors] = useState<Supervisor[]>([])
   const [loading, setLoading] = useState(true)
@@ -62,7 +118,6 @@ function Dashboard() {
       const sitesData = sitesResponse.sites || []
       setSites(sitesData)
 
-      // Supervisor management is available to Admin and Super Admin.
       if (user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') {
         try {
           const supervisorsResponse = await apiRequest('/supervisors')
@@ -135,16 +190,6 @@ function Dashboard() {
     },
   ]
 
-  const activities = latestSites.map((site) => ({
-    title: 'Construction site registered',
-    site: site.name,
-    time: new Date(
-      site.createdAt || site.startDate
-    ).toLocaleDateString(),
-    icon: Building2,
-    color: 'text-blue-600 bg-blue-100',
-  }))
-
   return (
     <div className="min-h-screen bg-gray-100 flex">
 
@@ -156,13 +201,13 @@ function Dashboard() {
             Build<span className="text-orange-400">Pulse</span>
           </h1>
           <p className="text-green-300 text-xs mt-2">
-            Construction Management
+            {t('Construction Management')}
           </p>
         </div>
 
         <div className="px-5 py-6">
           <p className="text-green-400 text-xs font-semibold uppercase tracking-wider mb-4">
-            Main Menu
+            {t('Main Menu')}
           </p>
 
           <nav className="space-y-2">
@@ -171,7 +216,7 @@ function Dashboard() {
               className="flex items-center gap-3 px-4 py-3 rounded-xl bg-green-800 text-white"
             >
               <LayoutDashboard size={20} />
-              Dashboard
+              {t('Dashboard')}
             </a>
 
             <a
@@ -179,7 +224,7 @@ function Dashboard() {
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-green-900 transition"
             >
               <Building2 size={20} />
-              Construction Sites
+              {t('Construction Sites')}
             </a>
 
             <a
@@ -187,15 +232,25 @@ function Dashboard() {
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-green-900 transition"
             >
               <Users size={20} />
-              Supervisors
+              {t('Supervisors')}
             </a>
+
+            {user?.role === 'SUPER_ADMIN' && (
+              <a
+               href="/admin-management"
+              className="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-green-900 transition"
+              >
+              <ShieldCheck size={20} />
+              Admin Management
+              </a>
+              )}
 
             <a
               href="/attendance"
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-green-900 transition"
             >
               <ClipboardCheck size={20} />
-              Attendance
+              {t('Attendance')}
             </a>
 
             <a
@@ -203,7 +258,7 @@ function Dashboard() {
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-green-900 transition"
             >
               <Package size={20} />
-              Materials & Equipment
+              {t('Materials & Equipment')}
             </a>
 
             <a
@@ -211,7 +266,7 @@ function Dashboard() {
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-green-900 transition"
             >
               <FileText size={20} />
-              Reports
+              {t('Reports')}
             </a>
           </nav>
         </div>
@@ -222,19 +277,20 @@ function Dashboard() {
             className="flex items-center gap-3 px-4 py-3 text-green-100 hover:bg-green-900 rounded-xl"
           >
             <Settings size={20} />
-            Settings
+            {t('Settings')}
           </a>
 
           <button
             onClick={() => {
               localStorage.removeItem('token')
               localStorage.removeItem('user')
+              localStorage.removeItem('preferences')
               window.location.href = '/login'
             }}
             className="w-full flex items-center gap-3 px-4 py-3 mt-2 text-red-300 hover:bg-red-900/30 rounded-xl"
           >
             <span>↪</span>
-            Logout
+            {t('Logout')}
           </button>
         </div>
       </aside>
@@ -252,10 +308,10 @@ function Dashboard() {
 
             <div>
               <h2 className="text-xl md:text-2xl font-bold text-gray-900">
-                Dashboard
+                {t('Dashboard')}
               </h2>
               <p className="text-gray-500 text-sm">
-                Welcome back, {userName}!
+                {t('Welcome back,')} {userName}!
               </p>
             </div>
           </div>
@@ -266,7 +322,7 @@ function Dashboard() {
               <Search size={18} className="text-gray-400" />
               <input
                 type="text"
-                placeholder="Search..."
+                placeholder={t('Search...')}
                 className="bg-transparent outline-none px-2 w-28 md:w-40 text-sm"
               />
             </div>
@@ -286,7 +342,7 @@ function Dashboard() {
                   {userName}
                 </p>
                 <p className="text-xs text-gray-500">
-                  {userRole}
+                  {t(userRole)}
                 </p>
               </div>
             </div>
@@ -299,10 +355,10 @@ function Dashboard() {
 
           <div className="mb-7">
             <h2 className="text-2xl font-bold text-gray-900">
-              Executive Overview
+              {t('Executive Overview')}
             </h2>
             <p className="text-gray-500 mt-1">
-              Monitor your construction operations at a glance.
+              {t('Monitor your construction operations at a glance.')}
             </p>
           </div>
 
@@ -310,12 +366,14 @@ function Dashboard() {
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mb-6 flex items-center gap-2">
               <AlertTriangle size={20} />
-              {error}
+              {language === 'Sinhala' && error === 'Unable to load dashboard data'
+                ? t(error)
+                : error}
               <button
                 onClick={fetchDashboardData}
                 className="ml-auto underline font-semibold"
               >
-                Retry
+                {t('Retry')}
               </button>
             </div>
           )}
@@ -334,7 +392,7 @@ function Dashboard() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-gray-500 text-sm font-medium">
-                        {stat.title}
+                        {t(stat.title)}
                       </p>
 
                       <h3 className="text-3xl font-bold text-gray-900 mt-2">
@@ -348,7 +406,7 @@ function Dashboard() {
                   </div>
 
                   <p className="text-xs text-gray-500 mt-4">
-                    {stat.change}
+                    {t(stat.change)}
                   </p>
                 </div>
               )
@@ -365,25 +423,25 @@ function Dashboard() {
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="font-bold text-gray-900 text-lg">
-                    Project Progress
+                    {t('Project Progress')}
                   </h3>
                   <p className="text-gray-500 text-sm">
-                    Current site completion status
+                    {t('Current site completion status')}
                   </p>
                 </div>
 
                 <span className="text-sm text-green-700 font-semibold">
-                  Live Data
+                  {t('Live Data')}
                 </span>
               </div>
 
               {loading ? (
                 <p className="text-gray-400 text-sm">
-                  Loading project progress...
+                  {t('Loading project progress...')}
                 </p>
               ) : sites.length === 0 ? (
                 <p className="text-gray-400 text-sm">
-                  No construction sites available.
+                  {t('No construction sites available.')}
                 </p>
               ) : (
                 <div className="space-y-6">
@@ -421,20 +479,20 @@ function Dashboard() {
 
               <div className="mb-6">
                 <h3 className="font-bold text-gray-900 text-lg">
-                  Site Status Overview
+                  {t('Site Status Overview')}
                 </h3>
                 <p className="text-gray-500 text-sm">
-                  Current construction site statuses
+                  {t('Current construction site statuses')}
                 </p>
               </div>
 
               {loading ? (
                 <p className="text-gray-400 text-sm">
-                  Loading site status...
+                  {t('Loading site status...')}
                 </p>
               ) : totalSites === 0 ? (
                 <p className="text-gray-400 text-sm">
-                  No site data available.
+                  {t('No site data available.')}
                 </p>
               ) : (
                 <>
@@ -482,7 +540,7 @@ function Dashboard() {
                           </div>
 
                           <span className="text-xs text-gray-500">
-                            {item.label}
+                            {t(item.label)}
                           </span>
                         </div>
                       )
@@ -493,17 +551,17 @@ function Dashboard() {
                   <div className="flex flex-wrap items-center justify-center gap-5 mt-5 text-sm">
                     <span className="flex items-center gap-2 text-gray-600">
                       <span className="w-3 h-3 rounded-full bg-green-700" />
-                      Active
+                      {t('Active')}
                     </span>
 
                     <span className="flex items-center gap-2 text-gray-600">
                       <span className="w-3 h-3 rounded-full bg-blue-600" />
-                      Completed
+                      {t('Completed')}
                     </span>
 
                     <span className="flex items-center gap-2 text-gray-600">
                       <span className="w-3 h-3 rounded-full bg-orange-400" />
-                      On Hold
+                      {t('On Hold')}
                     </span>
                   </div>
                 </>
@@ -512,16 +570,16 @@ function Dashboard() {
             </div>
           </div>
 
-          {/* Recent Activities */}
+          {/* Recent Construction Sites */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
 
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="font-bold text-gray-900 text-lg">
-                  Recent Construction Sites
+                  {t('Recent Construction Sites')}
                 </h3>
                 <p className="text-gray-500 text-sm">
-                  Latest registered construction sites
+                  {t('Latest registered construction sites')}
                 </p>
               </div>
 
@@ -529,7 +587,7 @@ function Dashboard() {
                 href="/sites"
                 className="text-green-800 text-sm font-semibold hover:text-orange-500"
               >
-                View All
+                {t('View All')}
               </a>
             </div>
 
@@ -537,11 +595,11 @@ function Dashboard() {
 
               {loading ? (
                 <p className="text-gray-400 text-sm">
-                  Loading recent sites...
+                  {t('Loading recent sites...')}
                 </p>
               ) : latestSites.length === 0 ? (
                 <p className="text-gray-400 text-sm">
-                  No construction sites registered yet.
+                  {t('No construction sites registered yet.')}
                 </p>
               ) : (
                 latestSites.map((site) => (
@@ -566,7 +624,9 @@ function Dashboard() {
                       <Clock size={14} />
                       {new Date(
                         site.createdAt || site.startDate
-                      ).toLocaleDateString()}
+                      ).toLocaleDateString(
+                        language === 'Sinhala' ? 'si-LK' : 'en-US'
+                      )}
                     </div>
 
                     <span
@@ -578,7 +638,13 @@ function Dashboard() {
                             : 'bg-orange-100 text-orange-700'
                       }`}
                     >
-                      {site.status.replace('_', ' ')}
+                      {t(
+                        site.status === 'ACTIVE'
+                          ? 'Active'
+                          : site.status === 'COMPLETED'
+                            ? 'Completed'
+                            : 'On Hold'
+                      )}
                     </span>
                   </div>
                 ))
@@ -588,7 +654,7 @@ function Dashboard() {
           </div>
 
           <p className="text-center text-gray-400 text-xs mt-8">
-            © 2026 BuildPulse. All rights reserved.
+            © 2026 BuildPulse. {language === 'Sinhala' ? 'සියලුම හිමිකම් ඇවිරිණි.' : 'All rights reserved.'}
           </p>
 
         </div>

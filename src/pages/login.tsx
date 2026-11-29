@@ -1,12 +1,14 @@
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
 import apiRequest from '../services/api'
 
 function Login() {
   const [role, setRole] = useState('admin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -47,11 +49,14 @@ function Login() {
       }
 
       // Save authentication details
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(user))
+localStorage.setItem('token', data.token)
+localStorage.setItem('user', JSON.stringify(user))
 
-      // Navigate to dashboard
-      navigate('/dashboard')
+// Reload saved system preferences
+window.dispatchEvent(new Event('preferences:reload'))
+
+// Navigate to dashboard
+navigate('/dashboard')
 
     } catch (err) {
       setError(
@@ -158,14 +163,29 @@ function Login() {
               Password
             </label>
 
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              required
-              className="w-full border border-gray-300 rounded-xl px-4 py-4 outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                required
+                className="w-full border border-gray-300 rounded-xl px-4 py-4 pr-12 outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-900 transition"
+              >
+                {showPassword ? (
+                  <EyeOff size={20} />
+                ) : (
+                  <Eye size={20} />
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Error Message */}

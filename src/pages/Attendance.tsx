@@ -417,7 +417,7 @@ function Attendance() {
     totalWorkers > 0 ? (count / totalWorkers) * 100 : 0
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-800">
+    <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-800 dark:bg-gray-900 dark:text-gray-100">
 
       {/* Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col bg-slate-950 text-white md:flex">

@@ -1,3 +1,120 @@
+
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source inline("min-h-screen bg-green-950 flex items-center justify-center text-4xl font-bold text-white");
+
+/* Global dark mode */
+html.dark body {
+  background-color: #111827;
+  color: #f9fafb;
+}
+
+/* Common background colors */
+html.dark .bg-white {
+  background-color: #1f2937 !important;
+}
+
+html.dark .bg-gray-50,
+html.dark .bg-gray-100 {
+  background-color: #111827 !important;
+}
+
+/* Common text colors */
+html.dark .text-gray-900,
+html.dark .text-gray-800 {
+  color: #f9fafb !important;
+}
+
+html.dark .text-gray-700 {
+  color: #e5e7eb !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500 {
+  color: #9ca3af !important;
+}
+
+/* Common borders */
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300 {
+  border-color: #374151 !important;
+}
+
+/* Global Dark Mode - Slate Colors */
+html.dark .bg-slate-100,
+html.dark .bg-slate-50 {
+  background-color: #111827 !important;
+}
+
+html.dark .bg-white {
+  background-color: #1f2937 !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  color: #f9fafb !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #9ca3af !important;
+}
+
+html.dark .text-slate-400 {
+  color: #9ca3af !important;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300 {
+  border-color: #374151 !important;
+}
+
+html.dark .divide-slate-100 > :not(:last-child) {
+  border-color: #374151 !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #f9fafb;
+}
+
+html.dark input::placeholder {
+  color: #9ca3af;
+}
+
+html.dark select option {
+  background-color: #1f2937;
+  color: #f9fafb;
+}
+
+/* Settings Page Dark Mode */
+
+html.dark .bg-\[\#f5f6f8\] {
+  background-color: #111827 !important;
+}
+
+html.dark .bg-blue-50 {
+  background-color: #1e3a5f !important;
+}
+
+html.dark .border-blue-100 {
+  border-color: #1e40af !important;
+}
+
+html.dark .text-blue-700 {
+  color: #bfdbfe !important;
+}
+
+html.dark .bg-green-50 {
+  background-color: #14532d !important;
+}
+
+html.dark .border-green-100 {
+  border-color: #166534 !important;
+}

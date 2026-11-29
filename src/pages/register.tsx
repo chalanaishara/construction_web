@@ -1,8 +1,60 @@
 
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import apiRequest from '../services/api'
+import toast from 'react-hot-toast'
 
 function Register() {
-  const [role, setRole] = useState('supervisor')
+  const navigate = useNavigate()
+
+  const [fullName, setFullName] = useState('')
+  const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
+  const [invitationCode, setInvitationCode] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+
+    if (password !== confirmPassword) {
+      toast.error('Passwords do not match')
+      return
+    }
+
+    if (password.length < 8) {
+      toast.error('Password must contain at least 8 characters')
+      return
+    }
+
+    setLoading(true)
+
+    try {
+      await apiRequest('/auth/register-supervisor', {
+        method: 'POST',
+        body: JSON.stringify({
+          fullName,
+          email,
+          phone,
+          password,
+          invitationCode,
+        }),
+      })
+
+      toast.success('Supervisor account created successfully!')
+
+      navigate('/login')
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Registration failed'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div
@@ -17,7 +69,7 @@ function Register() {
       {/* Register Card */}
       <div className="relative z-10 w-full max-w-[550px] max-h-[92vh] bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl flex flex-col">
 
-        {/* Fixed Header */}
+        {/* Header */}
         <div className="shrink-0 px-7 pt-6">
           <div className="text-center">
             <h1 className="text-3xl font-extrabold text-gray-900">
@@ -33,53 +85,28 @@ function Register() {
 
           <div className="text-center mb-4">
             <h2 className="text-2xl font-bold text-gray-900">
-              Create Account
+              Create Supervisor Account
             </h2>
 
             <p className="text-gray-500 text-sm mt-1">
-              Register for your BuildPulse account
+              Register as a Site Supervisor
             </p>
           </div>
         </div>
 
-        {/* Scrollable Form Area */}
+        {/* Form */}
         <div className="overflow-y-auto min-h-0 px-7 pb-6">
 
-          <form className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
 
-            {/* Role Selection */}
-            <div>
-              <label className="block text-sm font-semibold text-gray-800 mb-2">
-                Register As
-              </label>
-
-              <div className="grid grid-cols-2 gap-3">
-
-                <button
-                  type="button"
-                  onClick={() => setRole('admin')}
-                  className={`py-3 rounded-lg border-2 font-semibold transition ${
-                    role === 'admin'
-                      ? 'border-green-900 bg-green-50 text-green-900'
-                      : 'border-gray-300 text-gray-600 hover:border-green-700'
-                  }`}
-                >
-                  Admin
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setRole('supervisor')}
-                  className={`py-3 rounded-lg border-2 font-semibold transition ${
-                    role === 'supervisor'
-                      ? 'border-green-900 bg-green-50 text-green-900'
-                      : 'border-gray-300 text-gray-600 hover:border-green-700'
-                  }`}
-                >
-                  Site Supervisor
-                </button>
-
-              </div>
+            {/* Account Role */}
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+              <p className="text-green-900 text-sm font-semibold">
+                Account Type: Site Supervisor
+              </p>
+              <p className="text-green-700 text-xs mt-1">
+                Public registration is available for Site Supervisors only.
+              </p>
             </div>
 
             {/* Full Name */}
@@ -90,7 +117,11 @@ function Register() {
 
               <input
                 type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter your full name"
+                required
+                autoComplete="name"
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
               />
             </div>
@@ -103,7 +134,11 @@ function Register() {
 
               <input
                 type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email address"
+                required
+                autoComplete="email"
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
               />
             </div>
@@ -116,35 +151,31 @@ function Register() {
 
               <input
                 type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
                 placeholder="Enter your phone number"
+                required
+                autoComplete="tel"
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
               />
             </div>
 
-            {/* Invitation Code - Supervisor Only */}
-            {role === 'supervisor' && (
-              <div>
-                <label className="block text-sm font-semibold text-gray-800 mb-1">
-                  Invitation Code
-                </label>
+            {/* Invitation Code */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-800 mb-1">
+                Invitation Code
+              </label>
 
-                <input
-                  type="text"
-                  placeholder="Enter invitation code"
-                  className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
-                />
-              </div>
-            )}
-
-            {/* Admin Notice */}
-            {role === 'admin' && (
-              <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-                <p className="text-orange-800 text-xs">
-                  Admin accounts require authorization. Only an authorized
-                  administrator can create an Admin account.
-                </p>
-              </div>
-            )}
+              <input
+                type="password"
+                value={invitationCode}
+                onChange={(e) => setInvitationCode(e.target.value)}
+                placeholder="Enter invitation code"
+                required
+                autoComplete="off"
+                className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
+              />
+            </div>
 
             {/* Password */}
             <div>
@@ -154,7 +185,12 @@ function Register() {
 
               <input
                 type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create a password"
+                required
+                minLength={8}
+                autoComplete="new-password"
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
               />
             </div>
@@ -167,22 +203,31 @@ function Register() {
 
               <input
                 type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm your password"
+                required
+                minLength={8}
+                autoComplete="new-password"
                 className="w-full border border-gray-300 rounded-lg px-4 py-3 text-sm outline-none focus:border-green-700 focus:ring-2 focus:ring-green-100"
               />
             </div>
 
+            {/* Submit */}
             <button
               type="submit"
-              className="w-full bg-green-900 hover:bg-green-800 text-white font-bold py-3 rounded-lg transition duration-200"
+              disabled={loading}
+              className="w-full bg-green-900 hover:bg-green-800 disabled:bg-gray-500 disabled:cursor-not-allowed text-white font-bold py-3 rounded-lg transition duration-200"
             >
-              Create {role === 'admin' ? 'Admin' : 'Supervisor'} Account →
+              {loading
+                ? 'Creating Account...'
+                : 'Create Supervisor Account →'}
             </button>
 
           </form>
 
           <p className="text-center text-gray-600 text-sm mt-5">
-            Already have an account?{" "}
+            Already have an account?{' '}
             <a
               href="/login"
               className="text-green-900 font-bold hover:text-orange-500"

@@ -337,7 +337,7 @@ function Supervisors() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] flex text-gray-800">
+    <div className="min-h-screen bg-[#f5f6f8] dark:bg-gray-900 flex text-gray-800 dark:text-gray-100">
 
       {/* Sidebar */}
       <aside className="w-[260px] bg-[#17212b] text-white flex flex-col fixed h-screen z-20">

@@ -1,6 +1,8 @@
 
 import { useState, useEffect } from 'react'
 import apiRequest from '../services/api'
+import { usePreferences } from '../context/PreferencesContext'
+import toast from 'react-hot-toast'
 import {
   LayoutDashboard,
   Building2,
@@ -29,8 +31,15 @@ type Tab = 'profile' | 'security' | 'notifications' | 'system'
 
 function Settings() {
   const [activeTab, setActiveTab] = useState<Tab>('profile')
-  const [darkMode, setDarkMode] = useState(false)
-  const [language, setLanguage] = useState('English')
+
+  const {
+    darkMode: globalDarkMode,
+    language: globalLanguage,
+    updatePreferences,
+  } = usePreferences()
+
+  const [darkMode, setDarkMode] = useState(globalDarkMode)
+  const [language, setLanguage] = useState(globalLanguage)
 
   const [profile, setProfile] = useState({
     fullName: '',
@@ -42,6 +51,9 @@ function Settings() {
   const [loadingProfile, setLoadingProfile] = useState(true)
   const [savingProfile, setSavingProfile] = useState(false)
   const [savingPassword, setSavingPassword] = useState(false)
+  const [loadingSettings, setLoadingSettings] = useState(true)
+  const [savingNotifications, setSavingNotifications] = useState(false)
+  const [savingSystem, setSavingSystem] = useState(false)
 
   const [notifications, setNotifications] = useState({
     email: true,
@@ -57,6 +69,12 @@ function Settings() {
     new: '',
     confirm: '',
   })
+
+  // Sync global preferences with local form values
+  useEffect(() => {
+    setDarkMode(globalDarkMode)
+    setLanguage(globalLanguage)
+  }, [globalDarkMode, globalLanguage])
 
   const tabs = [
     { id: 'profile', label: 'Profile Information', icon: User },
@@ -101,7 +119,7 @@ function Settings() {
       } catch (error) {
         console.error('Profile loading error:', error)
 
-        alert(
+        toast.error(
           error instanceof Error
             ? error.message
             : 'Failed to load profile'
@@ -114,10 +132,46 @@ function Settings() {
     fetchProfile()
   }, [])
 
+  // Load notification preferences
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        setLoadingSettings(true)
+
+        const response = await apiRequest('/settings')
+
+        if (response.success && response.settings) {
+          const saved = response.settings
+
+          setNotifications({
+            email: saved.email ?? true,
+            sms: saved.sms ?? false,
+            attendance: saved.attendance ?? true,
+            reports: saved.reports ?? true,
+            materials: saved.materials ?? true,
+            lowStock: saved.lowStock ?? true,
+          })
+        }
+      } catch (error) {
+        console.error('Settings loading error:', error)
+
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : 'Failed to load settings'
+        )
+      } finally {
+        setLoadingSettings(false)
+      }
+    }
+
+    fetchSettings()
+  }, [])
+
   // Update profile
   const handleProfileSave = async () => {
     if (!profile.fullName.trim() || !profile.email.trim()) {
-      alert('Full name and email are required.')
+      toast.error('Full name and email are required.')
       return
     }
 
@@ -141,12 +195,12 @@ function Settings() {
           phone: response.user.phone || '',
         }))
 
-        alert('Profile updated successfully!')
+        toast.success('Profile updated successfully!')
       }
     } catch (error) {
       console.error('Profile update error:', error)
 
-      alert(
+      toast.error(
         error instanceof Error
           ? error.message
           : 'Failed to update profile'
@@ -159,17 +213,17 @@ function Settings() {
   // Change password
   const handlePasswordSave = async () => {
     if (!password.current || !password.new || !password.confirm) {
-      alert('Please fill in all password fields.')
+      toast.error('Please fill in all password fields.')
       return
     }
 
     if (password.new.length < 8) {
-      alert('New password must contain at least 8 characters.')
+      toast.error('New password must contain at least 8 characters.')
       return
     }
 
     if (password.new !== password.confirm) {
-      alert('New password and confirm password do not match.')
+      toast.error('New password and confirm password do not match.')
       return
     }
 
@@ -185,7 +239,7 @@ function Settings() {
       })
 
       if (response.success) {
-        alert('Password updated successfully!')
+        toast.success('Password updated successfully!')
 
         setPassword({
           current: '',
@@ -196,7 +250,7 @@ function Settings() {
     } catch (error) {
       console.error('Password update error:', error)
 
-      alert(
+      toast.error(
         error instanceof Error
           ? error.message
           : 'Failed to update password'
@@ -206,16 +260,58 @@ function Settings() {
     }
   }
 
-  const handleNotificationSave = () => {
-    alert('Notification preferences are not connected to the database yet.')
+  // Save notification preferences
+  const handleNotificationSave = async () => {
+    try {
+      setSavingNotifications(true)
+
+      const response = await apiRequest('/settings', {
+        method: 'PUT',
+        body: JSON.stringify(notifications),
+      })
+
+      if (response.success) {
+        toast.success('Notification preferences saved successfully!')
+      }
+    } catch (error) {
+      console.error('Notification settings update error:', error)
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Failed to save notification preferences'
+      )
+    } finally {
+      setSavingNotifications(false)
+    }
   }
 
-  const handleSystemSave = () => {
-    alert('System preferences are not connected to the database yet.')
+  // Save global system preferences
+  const handleSystemSave = async () => {
+    try {
+      setSavingSystem(true)
+
+      await updatePreferences({
+        darkMode,
+        language: language as 'English' | 'Sinhala',
+      })
+
+      toast.success('System preferences saved successfully!')
+    } catch (error) {
+      console.error('System settings update error:', error)
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Failed to save system preferences'
+      )
+    } finally {
+      setSavingSystem(false)
+    }
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] flex text-gray-800">
+    <div className="min-h-screen bg-[#f5f6f8] dark:bg-gray-900 flex text-gray-800 dark:text-gray-100">
 
       {/* Sidebar */}
       <aside className="w-[260px] bg-[#17212b] text-white flex flex-col fixed h-screen z-20">
@@ -224,7 +320,9 @@ function Settings() {
           <h1 className="text-2xl font-bold tracking-wide">
             Build<span className="text-orange-400">Pulse</span>
           </h1>
-          <p className="text-xs text-gray-400 mt-1">Construction Management</p>
+          <p className="text-xs text-gray-400 mt-1">
+            Construction Management
+          </p>
         </div>
 
         <div className="px-5 py-6 flex-1">
@@ -260,6 +358,7 @@ function Settings() {
             <div className="w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center font-bold">
               {profile.fullName.charAt(0).toUpperCase() || 'A'}
             </div>
+
             <div>
               <p className="text-sm font-semibold">
                 {profile.fullName || 'Loading...'}
@@ -287,7 +386,9 @@ function Settings() {
         <header className="h-[76px] bg-white border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-10">
 
           <div>
-            <h2 className="text-lg font-semibold text-gray-800">Settings</h2>
+            <h2 className="text-lg font-semibold text-gray-800">
+              Settings
+            </h2>
             <p className="text-xs text-gray-500">
               Manage your account and preferences
             </p>
@@ -366,7 +467,9 @@ function Settings() {
               {activeTab === 'profile' && (
                 <div>
                   <div className="border-b border-gray-100 pb-5 mb-6">
-                    <h2 className="text-lg font-bold">Profile Information</h2>
+                    <h2 className="text-lg font-bold">
+                      Profile Information
+                    </h2>
                     <p className="text-sm text-gray-500 mt-1">
                       Update your account details and personal information.
                     </p>
@@ -376,6 +479,7 @@ function Settings() {
                     <div className="w-20 h-20 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-3xl font-bold">
                       {profile.fullName.charAt(0).toUpperCase() || 'A'}
                     </div>
+
                     <div>
                       <h3 className="font-semibold text-gray-800">
                         {profile.fullName || 'Loading profile...'}
@@ -383,6 +487,7 @@ function Settings() {
                       <p className="text-sm text-gray-500">
                         {profile.position}
                       </p>
+
                       <button
                         type="button"
                         className="mt-2 text-sm text-orange-600 font-medium flex items-center gap-2"
@@ -466,7 +571,9 @@ function Settings() {
               {activeTab === 'security' && (
                 <div>
                   <div className="border-b border-gray-100 pb-5 mb-6">
-                    <h2 className="text-lg font-bold">Security Settings</h2>
+                    <h2 className="text-lg font-bold">
+                      Security Settings
+                    </h2>
                     <p className="text-sm text-gray-500 mt-1">
                       Change your password to keep your account secure.
                     </p>
@@ -552,7 +659,9 @@ function Settings() {
               {activeTab === 'notifications' && (
                 <div>
                   <div className="border-b border-gray-100 pb-5 mb-6">
-                    <h2 className="text-lg font-bold">Notification Settings</h2>
+                    <h2 className="text-lg font-bold">
+                      Notification Settings
+                    </h2>
                     <p className="text-sm text-gray-500 mt-1">
                       Choose which notifications you want to receive.
                     </p>
@@ -577,6 +686,7 @@ function Settings() {
                               </p>
                             </div>
                           </div>
+
                           <input
                             type="checkbox"
                             checked={notifications.email}
@@ -602,6 +712,7 @@ function Settings() {
                               </p>
                             </div>
                           </div>
+
                           <input
                             type="checkbox"
                             checked={notifications.sms}
@@ -657,6 +768,7 @@ function Settings() {
                                 {item.desc}
                               </p>
                             </div>
+
                             <input
                               type="checkbox"
                               checked={
@@ -681,10 +793,11 @@ function Settings() {
                   <div className="flex justify-end mt-8">
                     <button
                       onClick={handleNotificationSave}
-                      className="flex items-center gap-2 px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-lg text-sm font-semibold transition"
+                      disabled={savingNotifications || loadingSettings}
+                      className="flex items-center gap-2 px-6 py-3 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white rounded-lg text-sm font-semibold transition"
                     >
                       <Save size={17} />
-                      Save Preferences
+                      {savingNotifications ? 'Saving...' : 'Save Preferences'}
                     </button>
                   </div>
                 </div>
@@ -694,7 +807,9 @@ function Settings() {
               {activeTab === 'system' && (
                 <div>
                   <div className="border-b border-gray-100 pb-5 mb-6">
-                    <h2 className="text-lg font-bold">System Preferences</h2>
+                    <h2 className="text-lg font-bold">
+                      System Preferences
+                    </h2>
                     <p className="text-sm text-gray-500 mt-1">
                       Customize your application experience.
                     </p>
@@ -702,10 +817,12 @@ function Settings() {
 
                   <div className="space-y-7">
 
+                    {/* Appearance */}
                     <div>
                       <h3 className="font-semibold text-sm mb-4">
                         Appearance
                       </h3>
+
                       <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
                         <div className="flex items-center gap-3">
                           {darkMode ? (
@@ -713,8 +830,11 @@ function Settings() {
                           ) : (
                             <Sun className="text-orange-500" size={22} />
                           )}
+
                           <div>
-                            <p className="text-sm font-medium">Dark Mode</p>
+                            <p className="text-sm font-medium">
+                              Dark Mode
+                            </p>
                             <p className="text-xs text-gray-500">
                               Switch between light and dark appearance.
                             </p>
@@ -722,6 +842,9 @@ function Settings() {
                         </div>
 
                         <button
+                          type="button"
+                          aria-label="Toggle dark mode"
+                          aria-pressed={darkMode}
                           onClick={() => setDarkMode(!darkMode)}
                           className={`w-12 h-6 rounded-full relative transition ${
                             darkMode ? 'bg-orange-500' : 'bg-gray-300'
@@ -736,12 +859,15 @@ function Settings() {
                       </div>
                     </div>
 
+                    {/* Language */}
                     <div>
                       <h3 className="font-semibold text-sm mb-4">
                         Language
                       </h3>
+
                       <div className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg">
                         <Globe className="text-gray-500" size={22} />
+
                         <div className="flex-1">
                           <p className="text-sm font-medium">
                             Display Language
@@ -750,17 +876,22 @@ function Settings() {
                             Select your preferred language.
                           </p>
                         </div>
+
                         <select
                           value={language}
-                          onChange={(e) => setLanguage(e.target.value)}
-                          className="px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-400"
+                          onChange={(e) =>
+                            setLanguage(e.target.value as 'English' | 'Sinhala')
+                          }
+                          disabled={loadingSettings}
+                          className="px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-orange-400 disabled:bg-gray-50"
                         >
-                          <option>English</option>
-                          <option>සිංහල</option>
+                          <option value="English">English</option>
+                          <option value="Sinhala">සිංහල</option>
                         </select>
                       </div>
                     </div>
 
+                    {/* System Information */}
                     <div className="bg-blue-50 border border-blue-100 rounded-lg p-5">
                       <div className="flex items-center gap-2 text-blue-700 mb-2">
                         <Check size={18} />
@@ -768,26 +899,42 @@ function Settings() {
                           BuildPulse System Information
                         </h3>
                       </div>
+
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div>
-                          <p className="text-xs text-gray-500">Application</p>
+                          <p className="text-xs text-gray-500">
+                            Application
+                          </p>
                           <p className="font-medium text-gray-800">
                             BuildPulse
                           </p>
                         </div>
+
                         <div>
-                          <p className="text-xs text-gray-500">Version</p>
-                          <p className="font-medium text-gray-800">1.0.0</p>
+                          <p className="text-xs text-gray-500">
+                            Version
+                          </p>
+                          <p className="font-medium text-gray-800">
+                            1.0.0
+                          </p>
                         </div>
+
                         <div>
-                          <p className="text-xs text-gray-500">User Role</p>
+                          <p className="text-xs text-gray-500">
+                            User Role
+                          </p>
                           <p className="font-medium text-gray-800">
                             {profile.position || 'Administrator'}
                           </p>
                         </div>
+
                         <div>
-                          <p className="text-xs text-gray-500">Status</p>
-                          <p className="font-medium text-green-600">Active</p>
+                          <p className="text-xs text-gray-500">
+                            Status
+                          </p>
+                          <p className="font-medium text-green-600">
+                            Active
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -796,10 +943,11 @@ function Settings() {
                   <div className="flex justify-end mt-8">
                     <button
                       onClick={handleSystemSave}
-                      className="flex items-center gap-2 px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-lg text-sm font-semibold transition"
+                      disabled={savingSystem || loadingSettings}
+                      className="flex items-center gap-2 px-6 py-3 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white rounded-lg text-sm font-semibold transition"
                     >
                       <Save size={17} />
-                      Save Settings
+                      {savingSystem ? 'Saving...' : 'Save Settings'}
                     </button>
                   </div>
                 </div>
