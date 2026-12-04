@@ -1,4 +1,4 @@
-
+import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
@@ -420,35 +420,71 @@ function Attendance() {
     <div className="flex h-screen overflow-hidden bg-slate-100 text-slate-800 dark:bg-gray-900 dark:text-gray-100">
 
       {/* Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-slate-950 text-white md:flex">
-        <div className="border-b border-white/10 px-6 py-7">
-          <h1 className="text-3xl font-extrabold">
-            Build<span className="text-orange-500">Pulse</span>
-          </h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Construction Management
-          </p>
-        </div>
+<aside className="hidden w-64 shrink-0 flex-col bg-slate-950 text-white md:flex">
+  <div className="border-b border-white/10 px-6 py-7">
+    <h1 className="text-3xl font-extrabold">
+      Build<span className="text-orange-500">Pulse</span>
+    </h1>
+    <p className="mt-1 text-xs text-slate-400">
+      Construction Management
+    </p>
+  </div>
 
-        <nav className="flex-1 space-y-2 px-4 py-6">
-          <SidebarLink icon={<LayoutDashboard size={19} />} label="Dashboard" href="/dashboard" />
-          <SidebarLink icon={<Building2 size={19} />} label="Construction Sites" href="/sites" />
-          <SidebarLink icon={<Users size={19} />} label="Supervisors" href="#" />
-          <SidebarLink icon={<ClipboardCheck size={19} />} label="Attendance" href="/attendance" active />
-          <SidebarLink icon={<Package size={19} />} label="Materials & Equipment" href="/materials" />
-          <SidebarLink icon={<FileBarChart size={19} />} label="Reports" href="#" />
-          <SidebarLink icon={<Settings size={19} />} label="Settings" href="#" />
-        </nav>
+  <nav className="flex-1 space-y-2 px-4 py-6">
+    <SidebarLink
+      icon={<LayoutDashboard size={19} />}
+      label="Dashboard"
+      href="/dashboard"
+    />
 
-        <div className="border-t border-white/10 p-4">
-          <a
-            href="/login"
-            className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-white"
-          >
-            <LogOut size={19} /> Logout
-          </a>
-        </div>
-      </aside>
+    <SidebarLink
+      icon={<Building2 size={19} />}
+      label="Construction Sites"
+      href="/sites"
+    />
+
+    <SidebarLink
+      icon={<Users size={19} />}
+      label="Supervisors"
+      href="/supervisors"
+    />
+
+    <SidebarLink
+      icon={<ClipboardCheck size={19} />}
+      label="Attendance"
+      href="/attendance"
+      active
+    />
+
+    <SidebarLink
+      icon={<Package size={19} />}
+      label="Materials & Equipment"
+      href="/materials"
+    />
+
+    <SidebarLink
+      icon={<FileBarChart size={19} />}
+      label="Reports"
+      href="/reports"
+    />
+
+    <SidebarLink
+      icon={<Settings size={19} />}
+      label="Settings"
+      href="/settings"
+    />
+  </nav>
+
+  <div className="border-t border-white/10 p-4">
+    <Link
+      to="/login"
+      className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-white"
+    >
+      <LogOut size={19} />
+      Logout
+    </Link>
+  </div>
+</aside>
 
       {/* Main Content */}
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -1240,7 +1276,6 @@ function convertTo24Hour(time: string) {
 
   return `${String(hours).padStart(2, '0')}:${minutes}`
 }
-
 function SidebarLink({
   icon,
   label,
@@ -1253,8 +1288,8 @@ function SidebarLink({
   active?: boolean
 }) {
   return (
-    <a
-      href={href}
+    <Link
+      to={href}
       className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition ${
         active
           ? 'bg-green-900 text-white'
@@ -1263,9 +1298,10 @@ function SidebarLink({
     >
       {icon}
       {label}
-    </a>
+    </Link>
   )
 }
+
 
 function StatCard({
   title,

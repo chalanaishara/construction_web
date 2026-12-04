@@ -431,15 +431,50 @@ function Materials() {
           </p>
         </div>
 
-        <nav className="flex-1 space-y-2 px-4 py-6">
-          <SidebarLink icon={<LayoutDashboard size={19} />} label="Dashboard" href="/dashboard" />
-          <SidebarLink icon={<Building2 size={19} />} label="Construction Sites" href="/sites" />
-          <SidebarLink icon={<Users size={19} />} label="Supervisors" href="#" />
-          <SidebarLink icon={<ClipboardCheck size={19} />} label="Attendance" href="#" />
-          <SidebarLink icon={<Package size={19} />} label="Materials & Equipment" href="/materials" active />
-          <SidebarLink icon={<FileBarChart size={19} />} label="Reports" href="#" />
-          <SidebarLink icon={<Settings size={19} />} label="Settings" href="#" />
-        </nav>
+ <nav className="flex-1 space-y-2 px-4 py-6">
+  <SidebarLink
+    icon={<LayoutDashboard size={19} />}
+    label="Dashboard"
+    href="/dashboard"
+  />
+
+  <SidebarLink
+    icon={<Building2 size={19} />}
+    label="Construction Sites"
+    href="/sites"
+  />
+
+  <SidebarLink
+    icon={<Users size={19} />}
+    label="Supervisors"
+    href="/supervisors"
+  />
+
+  <SidebarLink
+    icon={<ClipboardCheck size={19} />}
+    label="Attendance"
+    href="/attendance"
+  />
+
+  <SidebarLink
+    icon={<Package size={19} />}
+    label="Materials & Equipment"
+    href="/materials"
+    active
+  />
+
+  <SidebarLink
+    icon={<FileBarChart size={19} />}
+    label="Reports"
+    href="/reports"
+  />
+
+  <SidebarLink
+    icon={<Settings size={19} />}
+    label="Settings"
+    href="/settings"
+  />
+</nav>
 
         <div className="border-t border-white/10 p-4">
           <a href="/login" className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-slate-300 hover:bg-white/10 hover:text-white">

@@ -1,8 +1,14 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import apiRequest from '../services/api'
 import toast from 'react-hot-toast'
+
+const backgrounds = [
+  '/construction-bg.png',
+  '/construction-bg2.png',
+  '/construction-bg3.png',
+]
 
 function Register() {
   const navigate = useNavigate()
@@ -14,8 +20,22 @@ function Register() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [currentBackground, setCurrentBackground] = useState(0)
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  // Background slideshow
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentBackground(
+        (prev) => (prev + 1) % backgrounds.length
+      )
+    }, 5000)
+
+    return () => clearInterval(interval)
+  }, [])
+
+  const handleSubmit = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault()
 
     if (password !== confirmPassword) {
@@ -57,20 +77,37 @@ function Register() {
   }
 
   return (
-    <div
-      className="h-screen w-full bg-cover bg-center flex items-center justify-center lg:justify-end px-4 lg:px-14 py-4 relative overflow-hidden"
-      style={{
-        backgroundImage: "url('/construction-bg.png')",
-      }}
-    >
-      {/* Background overlay */}
-      <div className="absolute inset-0 bg-black/25" />
+    <div className="h-screen w-full flex items-center justify-center lg:justify-end px-4 lg:px-14 py-4 relative overflow-hidden bg-gray-900">
+
+      {/* Background Images with Smooth Fade */}
+      <div className="absolute inset-0 overflow-hidden">
+
+        {backgrounds.map((image, index) => (
+          <img
+            key={image}
+            src={image}
+            alt={`Construction background ${index + 1}`}
+            className={`absolute inset-0 w-full h-full object-cover
+              transition-opacity duration-[1500ms] ease-in-out
+              ${
+                currentBackground === index
+                  ? 'opacity-100'
+                  : 'opacity-0'
+              }`}
+          />
+        ))}
+
+      </div>
+
+      {/* Dark Overlay */}
+      <div className="absolute inset-0 bg-black/10 z-[1]" />
 
       {/* Register Card */}
       <div className="relative z-10 w-full max-w-[550px] max-h-[92vh] bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl flex flex-col">
 
         {/* Header */}
         <div className="shrink-0 px-7 pt-6">
+
           <div className="text-center">
             <h1 className="text-3xl font-extrabold text-gray-900">
               Build<span className="text-orange-500">Pulse</span>
@@ -92,18 +129,23 @@ function Register() {
               Register as a Site Supervisor
             </p>
           </div>
+
         </div>
 
         {/* Form */}
         <div className="overflow-y-auto min-h-0 px-7 pb-6">
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4"
+          >
 
             {/* Account Role */}
             <div className="bg-green-50 border border-green-200 rounded-lg p-3">
               <p className="text-green-900 text-sm font-semibold">
                 Account Type: Site Supervisor
               </p>
+
               <p className="text-green-700 text-xs mt-1">
                 Public registration is available for Site Supervisors only.
               </p>
@@ -226,8 +268,10 @@ function Register() {
 
           </form>
 
+          {/* Login Link */}
           <p className="text-center text-gray-600 text-sm mt-5">
             Already have an account?{' '}
+
             <a
               href="/login"
               className="text-green-900 font-bold hover:text-orange-500"

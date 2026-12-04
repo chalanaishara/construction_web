@@ -1,8 +1,14 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import apiRequest from '../services/api'
+
+const backgrounds = [
+  '/construction-bg.png',
+  '/construction-bg2.png',
+  '/construction-bg3.png',
+]
 
 function Login() {
   const [role, setRole] = useState('admin')
@@ -11,10 +17,24 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [currentBackground, setCurrentBackground] = useState(0)
 
   const navigate = useNavigate()
 
-  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+  // Background image slideshow
+  useEffect(() => {
+  const interval = setInterval(() => {
+    setCurrentBackground(
+      (prev) => (prev + 1) % backgrounds.length
+    )
+  }, 5000)
+
+  return () => clearInterval(interval)
+}, [])
+
+  const handleLogin = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault()
     setError('')
 
@@ -36,27 +56,34 @@ function Login() {
 
       const user = data.user
 
-      // Check selected role against the actual backend role
-      const isAdmin = user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
+      // Check selected role against backend role
+      const isAdmin =
+        user.role === 'ADMIN' ||
+        user.role === 'SUPER_ADMIN'
+
       const isSupervisor = user.role === 'SUPERVISOR'
 
       if (
         (role === 'admin' && !isAdmin) ||
         (role === 'supervisor' && !isSupervisor)
       ) {
-        setError('Your account does not match the selected login role.')
+        setError(
+          'Your account does not match the selected login role.'
+        )
         return
       }
 
       // Save authentication details
-localStorage.setItem('token', data.token)
-localStorage.setItem('user', JSON.stringify(user))
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('user', JSON.stringify(user))
 
-// Reload saved system preferences
-window.dispatchEvent(new Event('preferences:reload'))
+      // Reload saved system preferences
+      window.dispatchEvent(
+        new Event('preferences:reload')
+      )
 
-// Navigate to dashboard
-navigate('/dashboard')
+      // Navigate to dashboard
+      navigate('/dashboard')
 
     } catch (err) {
       setError(
@@ -70,18 +97,34 @@ navigate('/dashboard')
   }
 
   return (
-    <div
-      className="h-screen w-full overflow-hidden bg-cover bg-center flex items-center justify-center lg:justify-end px-4 lg:px-14 py-4 relative"
-      style={{
-        backgroundImage: "url('/construction-bg.png')",
-      }}
-    >
-      {/* Dark overlay */}
-      <div className="absolute inset-0 bg-black/20" />
+    <div className="h-screen w-full overflow-hidden flex items-center justify-center lg:justify-end px-4 lg:px-14 py-4 relative bg-gray-900">
 
+      {/* Smooth Background Slideshow */}
+<div className="absolute inset-0 overflow-hidden">
+
+  {backgrounds.map((image, index) => (
+    <img
+      key={image}
+      src={image}
+      alt="Construction background"
+      className={`absolute inset-0 w-full h-full object-cover
+        transition-opacity duration-[1500ms] ease-in-out
+        ${
+          currentBackground === index
+            ? 'opacity-100'
+            : 'opacity-0'
+        }`}
+    />
+  ))}
+
+</div>
+
+{/* Dark Overlay */}
+<div className="absolute inset-0 bg-black/10 z-[1]" />
       {/* Login Card */}
       <div className="relative z-10 w-full max-w-[480px] max-h-[92vh] overflow-y-auto bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-8 md:p-10">
 
+        {/* Logo */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-extrabold text-gray-900">
             Build<span className="text-orange-500">Pulse</span>
@@ -94,6 +137,7 @@ navigate('/dashboard')
 
         <div className="border-t border-orange-400 mb-7" />
 
+        {/* Welcome Message */}
         <div className="text-center mb-8">
           <h2 className="text-3xl font-bold text-gray-900">
             Welcome Back
@@ -104,7 +148,10 @@ navigate('/dashboard')
           </p>
         </div>
 
-        <form className="space-y-5" onSubmit={handleLogin}>
+        <form
+          className="space-y-5"
+          onSubmit={handleLogin}
+        >
 
           {/* Role Selection */}
           <div>
@@ -175,8 +222,14 @@ navigate('/dashboard')
 
               <button
                 type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() =>
+                  setShowPassword((prev) => !prev)
+                }
+                aria-label={
+                  showPassword
+                    ? 'Hide password'
+                    : 'Show password'
+                }
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-900 transition"
               >
                 {showPassword ? (
@@ -195,6 +248,7 @@ navigate('/dashboard')
             </div>
           )}
 
+          {/* Login Button */}
           <button
             type="submit"
             disabled={loading}
@@ -202,19 +256,29 @@ navigate('/dashboard')
           >
             {loading
               ? 'Signing in...'
-              : `Login as ${role === 'admin' ? 'Admin' : 'Site Supervisor'} →`}
+              : `Login as ${
+                  role === 'admin'
+                    ? 'Admin'
+                    : 'Site Supervisor'
+                } →`}
           </button>
 
         </form>
 
+        {/* Divider */}
         <div className="flex items-center gap-4 my-7">
           <div className="flex-1 border-t border-gray-200" />
-          <span className="text-gray-500 text-sm">OR</span>
+
+          <span className="text-gray-500 text-sm">
+            OR
+          </span>
+
           <div className="flex-1 border-t border-gray-200" />
         </div>
 
+        {/* Register Link */}
         <p className="text-center text-gray-600 text-sm">
-          Don't have an account?{" "}
+          Don't have an account?{' '}
           <a
             href="/register"
             className="text-green-900 font-bold hover:text-orange-500"

@@ -1,4 +1,4 @@
-
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import {
   LayoutDashboard,
@@ -261,24 +261,24 @@ function Dashboard() {
               {t('Materials & Equipment')}
             </a>
 
-            <a
-              href="/reports"
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-green-900 transition"
-            >
-              <FileText size={20} />
-              {t('Reports')}
-            </a>
+           <Link
+  to="/reports"
+  className="flex items-center gap-3 px-4 py-3 rounded-xl text-green-100 hover:bg-green-900 transition"
+>
+  <FileText size={20} />
+  {t('Reports')}
+</Link>
           </nav>
         </div>
 
         <div className="mt-auto px-5 py-6 border-t border-green-800">
-          <a
-            href="/settings"
-            className="flex items-center gap-3 px-4 py-3 text-green-100 hover:bg-green-900 rounded-xl"
-          >
-            <Settings size={20} />
-            {t('Settings')}
-          </a>
+          <Link
+  to="/settings"
+  className="flex items-center gap-3 px-4 py-3 text-green-100 hover:bg-green-900 rounded-xl transition"
+>
+  <Settings size={20} />
+  {t('Settings')}
+</Link>
 
           <button
             onClick={() => {
